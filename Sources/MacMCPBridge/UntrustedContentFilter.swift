@@ -12,7 +12,11 @@ struct UntrustedContentFilter: Sendable {
     init(
         defaultByteLimit: Int = 64_000,
         mailBodyByteLimit: Int = 24_000,
-        maximumResponseBytes: Int = 12_000
+        // Counts the envelope twice (`content` and `structuredContent`)
+        // after JSON escaping. A full 25-message `mail.search` page with
+        // non-ASCII subjects needs about 26 KB; a 125 KB response disabled a
+        // ChatGPT connector, so this stays well below that.
+        maximumResponseBytes: Int = 32_000
     ) {
         self.defaultByteLimit = defaultByteLimit
         self.mailBodyByteLimit = mailBodyByteLimit
@@ -48,6 +52,23 @@ struct UntrustedContentFilter: Sendable {
             joined = QuotedReplyLimiter().limitMailReadJSON(joined)
         }
         let source = Self.removeUnsafeControls(joined)
+        let fits: (String) -> Bool = { data in
+            data.utf8.count <= limit && !exceedsResponseBudget(
+                makeResult(data: data, publicToolName: publicToolName, markerID: markerID)
+            )
+        }
+        if fits(source) {
+            return makeResult(data: source, publicToolName: publicToolName, markerID: markerID)
+        }
+        // A byte cut would leave a JSON payload unparseable, so JSON results
+        // are reduced structurally and stay valid JSON.
+        if let compacted = JSONResponseCompactor().compact(
+            source,
+            publicToolName: publicToolName,
+            fits: fits
+        ) {
+            return makeResult(data: compacted, publicToolName: publicToolName, markerID: markerID)
+        }
         let bounded = Self.boundedUTF8(source, limit: limit)
         let publicResult = makeResult(
             data: bounded,

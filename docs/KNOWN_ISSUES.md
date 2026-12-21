@@ -30,8 +30,13 @@ personal data.
   125 KiB because the untrusted-data envelope is intentionally present in both
   `content` and `structuredContent`; the connector then disabled the tool.
   The new filter measures the fully JSON-escaped public result and bounds it
-  below 12 KiB before JSON-RPC framing, while `reminders.list` now defaults to
-  10 items. A fully new ChatGPT chat has completed consecutive mail calls
+  before JSON-RPC framing, while `reminders.list` now defaults to 10 items.
+  The 12 KiB bound byte-cut a 25-message `mail.search` page, so ChatGPT
+  reported invalid JSON. The bound is now 32 KB (a full 25-message page with
+  non-ASCII subjects needs about 26 KB), and JSON results are reduced
+  structurally (redundant search fields, long free text, then trailing list
+  items with `has_more`/`next_offset`) so they remain valid JSON. Recheck a
+  25-message search and follow-up `mail.read` calls through ChatGPT. A fully new ChatGPT chat has completed consecutive mail calls
   through the same live tunnel. Start a new chat when an older chat has already
   disabled its connector; a branch may help because it creates a new chat, but
   is not a reliable repair for an already disabled tool session.
