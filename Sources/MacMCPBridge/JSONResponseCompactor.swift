@@ -182,8 +182,12 @@ struct JSONResponseCompactor: Sendable {
             return nil
         }
 
-        var lower = 0
-        var upper = max(0, count - 1)
+        // Keep at least one item: an empty page with `has_more` and
+        // `next_offset == offset` would make the caller retry the same offset
+        // forever. When not even one item fits, return nil so the caller gets
+        // the "narrow the request" note instead.
+        var lower = 1
+        var upper = count - 1
         var best: String?
         while lower <= upper {
             let middle = lower + (upper - lower) / 2
