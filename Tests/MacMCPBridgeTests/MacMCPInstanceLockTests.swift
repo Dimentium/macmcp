@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -22,3 +23,4 @@ final class MacMCPInstanceLockTests: XCTestCase {
         XCTAssertNotNil(try MacMCPInstanceLock.acquire(fileURL: lockURL))
     }
 }
+#endif

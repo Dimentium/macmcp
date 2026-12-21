@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import MCP
 import XCTest
 @testable import MacMCPBridge
@@ -283,3 +284,4 @@ final class GatewayRouterTests: XCTestCase {
         XCTAssertEqual(toolNames, [])
     }
 }
+#endif

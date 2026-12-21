@@ -1,13 +1,16 @@
 import Foundation
 import MCP
-import XCTest
+import Testing
 @testable import MacMCPBridge
 
 /// Regression: a 25-message `mail.search` page was cut at a byte boundary to
 /// fit the response budget, so ChatGPT received invalid JSON inside the
 /// untrusted-data envelope.
-final class MailSearchResponseJSONTests: XCTestCase {
-    func testTwentyFiveMessageSearchPageStaysValidCompleteJSON() throws {
+///
+/// Written with Swift Testing so it also runs where only the Command Line
+/// Tools (no XCTest) are installed.
+struct MailSearchResponseJSONTests {
+    @Test func twentyFiveMessageSearchPageStaysValidCompleteJSON() throws {
         let source = mailSearchOutput(count: 25)
         let result = UntrustedContentFilter().filter(
             CallTool.Result(content: [.text(source)]),
@@ -15,23 +18,23 @@ final class MailSearchResponseJSONTests: XCTestCase {
             markerID: "fixed"
         )
 
-        XCTAssertEqual(result.isError, false)
-        XCTAssertLessThanOrEqual(try JSONEncoder().encode(Value(result)).count, UntrustedContentFilter().maximumResponseBytes)
+        #expect(result.isError == false)
+        #expect(try JSONEncoder().encode(Value(result)).count <= UntrustedContentFilter().maximumResponseBytes)
         let page = try payload(of: result)
-        let messages = try XCTUnwrap(page["messages"] as? [[String: Any]])
-        XCTAssertEqual(messages.count, 25)
-        XCTAssertNil(page["truncated"])
+        let messages = try #require(page["messages"] as? [[String: Any]])
+        #expect(messages.count == 25)
+        #expect(page["truncated"] == nil)
         for (index, message) in messages.enumerated() {
-            let handle = try XCTUnwrap(message["message_id"] as? String)
-            XCTAssertEqual(handle, messageID(uid: 1_000 - index), "handles must survive for mail.read")
-            XCTAssertNoThrow(try MessageHandle(opaqueValue: handle))
-            XCTAssertNotNil(message["subject"])
-            XCTAssertNotNil(message["from"])
-            XCTAssertNotNil(message["seen"])
+            let handle = try #require(message["message_id"] as? String)
+            #expect(handle == messageID(uid: 1_000 - index), "handles must survive for mail.read")
+            #expect(throws: Never.self) { try MessageHandle(opaqueValue: handle) }
+            #expect(message["subject"] != nil)
+            #expect(message["from"] != nil)
+            #expect(message["seen"] != nil)
         }
     }
 
-    func testOversizedSearchPageIsTrimmedToValidJSONWithContinuationOffset() throws {
+    @Test func oversizedSearchPageIsTrimmedToValidJSONWithContinuationOffset() throws {
         let source = mailSearchOutput(count: 25, offset: 50)
         let filter = UntrustedContentFilter(maximumResponseBytes: 4_000)
         let result = filter.filter(
@@ -40,19 +43,19 @@ final class MailSearchResponseJSONTests: XCTestCase {
             markerID: "fixed"
         )
 
-        XCTAssertLessThanOrEqual(try JSONEncoder().encode(Value(result)).count, 4_000)
+        #expect(try JSONEncoder().encode(Value(result)).count <= 4_000)
         let page = try payload(of: result)
-        let messages = try XCTUnwrap(page["messages"] as? [[String: Any]])
-        XCTAssertGreaterThan(messages.count, 0)
-        XCTAssertLessThan(messages.count, 25)
-        XCTAssertEqual(page["returned"] as? Int, messages.count)
-        XCTAssertEqual(page["has_more"] as? Bool, true)
-        XCTAssertEqual(page["next_offset"] as? Int, 50 + messages.count)
-        XCTAssertEqual(page["truncated"] as? Bool, true)
-        XCTAssertEqual(messages.first?["message_id"] as? String, messageID(uid: 1_000))
+        let messages = try #require(page["messages"] as? [[String: Any]])
+        #expect(messages.count > 0)
+        #expect(messages.count < 25)
+        #expect(page["returned"] as? Int == messages.count)
+        #expect(page["has_more"] as? Bool == true)
+        #expect(page["next_offset"] as? Int == 50 + messages.count)
+        #expect(page["truncated"] as? Bool == true)
+        #expect(messages.first?["message_id"] as? String == messageID(uid: 1_000))
     }
 
-    func testLongMailReadBodyIsShortenedAsValidJSON() throws {
+    @Test func longMailReadBodyIsShortenedAsValidJSON() throws {
         let body = String(repeating: "Важное письмо: \"проверьте\" отчёт.\n", count: 400)
         let source = try jsonString([
             "summary": "Read message",
@@ -68,21 +71,21 @@ final class MailSearchResponseJSONTests: XCTestCase {
             markerID: "fixed"
         )
 
-        XCTAssertLessThanOrEqual(try JSONEncoder().encode(Value(result)).count, UntrustedContentFilter().maximumResponseBytes)
+        #expect(try JSONEncoder().encode(Value(result)).count <= UntrustedContentFilter().maximumResponseBytes)
         let message = try payload(of: result)
-        XCTAssertEqual(message["message_id"] as? String, messageID(uid: 42))
-        let text = try XCTUnwrap(message["body_text"] as? String)
-        XCTAssertTrue(text.hasPrefix("Важное письмо"))
-        XCTAssertTrue(text.hasSuffix("…[truncated]"))
+        #expect(message["message_id"] as? String == messageID(uid: 42))
+        let text = try #require(message["body_text"] as? String)
+        #expect(text.hasPrefix("Важное письмо"))
+        #expect(text.hasSuffix("…[truncated]"))
     }
 
-    func testPlainTextStillUsesByteBound() {
+    @Test func plainTextStillUsesByteBound() {
         let result = UntrustedContentFilter(maximumResponseBytes: 2_000).filter(
             CallTool.Result(content: [.text(String(repeating: "plain ", count: 2_000))]),
             publicToolName: "reminders.list",
             markerID: "fixed"
         )
-        XCTAssertTrue(text(from: result).contains("[truncated]"))
+        #expect(text(from: result).contains("[truncated]"))
     }
 
     // MARK: - Fixtures
@@ -113,18 +116,15 @@ final class MailSearchResponseJSONTests: XCTestCase {
 
     private func payload(of result: CallTool.Result) throws -> [String: Any] {
         let envelope = text(from: result)
-        XCTAssertEqual(
-            result.structuredContent?.objectValue?["untrusted_data"],
-            .string(envelope)
-        )
+        #expect(result.structuredContent?.objectValue?["untrusted_data"] == .string(envelope))
         var lines = envelope.components(separatedBy: "\n")
-        XCTAssertTrue(lines.first?.hasPrefix("BEGIN_UNTRUSTED_DATA") == true)
-        XCTAssertTrue(lines.last?.hasPrefix("END_UNTRUSTED_DATA") == true)
+        #expect(lines.first?.hasPrefix("BEGIN_UNTRUSTED_DATA") == true)
+        #expect(lines.last?.hasPrefix("END_UNTRUSTED_DATA") == true)
         lines.removeFirst(2)
         lines.removeLast()
         let data = Data(lines.joined(separator: "\n").utf8)
         let object = try JSONSerialization.jsonObject(with: data)
-        return try XCTUnwrap(object as? [String: Any], "payload must be a valid JSON object")
+        return try #require(object as? [String: Any], "payload must be a valid JSON object")
     }
 
     private func text(from result: CallTool.Result) -> String {

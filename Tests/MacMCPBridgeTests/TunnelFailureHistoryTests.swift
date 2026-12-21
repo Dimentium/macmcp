@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -55,3 +56,4 @@ final class TunnelFailureHistoryTests: XCTestCase {
         return directory
     }
 }
+#endif

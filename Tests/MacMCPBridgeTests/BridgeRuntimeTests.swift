@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Darwin
 import Foundation
 import XCTest
@@ -130,3 +131,4 @@ final class BridgeRuntimeTests: XCTestCase {
         throw CancellationError()
     }
 }
+#endif

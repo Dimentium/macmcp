@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -125,3 +126,4 @@ private final class FakeLoginItemController: LoginItemControlling {
         status = .notRegistered
     }
 }
+#endif

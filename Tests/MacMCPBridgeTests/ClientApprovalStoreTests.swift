@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 @testable import MacMCPBridge
 
@@ -151,3 +152,4 @@ final class ClientApprovalStoreTests: XCTestCase {
         try encoder.encode(payload).write(to: fileURL)
     }
 }
+#endif

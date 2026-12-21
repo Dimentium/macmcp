@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -112,3 +113,4 @@ final class TunnelClientLogTests: XCTestCase {
         return try XCTUnwrap(attributes[.size] as? NSNumber).intValue
     }
 }
+#endif

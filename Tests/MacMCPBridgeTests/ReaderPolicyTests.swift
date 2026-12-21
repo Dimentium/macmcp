@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import MCP
 import XCTest
@@ -446,3 +447,4 @@ final class ReaderPolicyTests: XCTestCase {
         }
     }
 }
+#endif

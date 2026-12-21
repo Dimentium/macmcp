@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -31,3 +32,4 @@ final class ManagedDraftKeyStoreTests: XCTestCase {
         XCTAssertEqual(second, first)
     }
 }
+#endif

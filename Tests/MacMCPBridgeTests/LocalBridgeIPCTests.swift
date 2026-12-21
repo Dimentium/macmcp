@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Darwin
 import Foundation
 import MCP
@@ -714,3 +715,4 @@ final class LocalBridgeIPCTests: XCTestCase {
         return try XCTUnwrap(object as? [String: Any])
     }
 }
+#endif

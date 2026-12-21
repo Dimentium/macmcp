@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -48,3 +49,4 @@ final class CredentialStoreMigrationTests: XCTestCase {
         XCTAssertThrowsError(try legacy.readSecret(account: "runtime"))
     }
 }
+#endif

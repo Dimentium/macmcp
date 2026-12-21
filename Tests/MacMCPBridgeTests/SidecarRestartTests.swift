@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -50,3 +51,4 @@ private final class SidecarEventRecorder: @unchecked Sendable {
         }
     }
 }
+#endif

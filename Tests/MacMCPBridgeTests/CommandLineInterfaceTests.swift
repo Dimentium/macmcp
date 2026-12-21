@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 @testable import MacMCPBridge
 
@@ -156,3 +157,4 @@ final class CommandLineInterfaceTests: XCTestCase {
         }
     }
 }
+#endif

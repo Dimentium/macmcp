@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import MCP
 import XCTest
@@ -146,3 +147,4 @@ final class AttachmentTextReaderTests: XCTestCase {
         return text
     }
 }
+#endif

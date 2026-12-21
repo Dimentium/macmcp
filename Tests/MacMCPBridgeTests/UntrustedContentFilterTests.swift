@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import MCP
 import XCTest
@@ -124,3 +125,4 @@ final class UntrustedContentFilterTests: XCTestCase {
         return text
     }
 }
+#endif

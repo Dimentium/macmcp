@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import XCTest
 @testable import MacMCPBridge
 
@@ -36,3 +37,4 @@ final class SidecarRecoveryStatusTests: XCTestCase {
         XCTAssertEqual(snapshot.reminders, .connectedUnverified)
     }
 }
+#endif

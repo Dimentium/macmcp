@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import MCP
 import XCTest
@@ -43,3 +44,4 @@ final class MailHealthProberTests: XCTestCase {
         XCTAssertEqual(snapshot.mail, .unavailable)
     }
 }
+#endif

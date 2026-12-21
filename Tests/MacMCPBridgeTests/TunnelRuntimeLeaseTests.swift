@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -61,3 +62,4 @@ final class TunnelRuntimeLeaseTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: leaseStore.fileURL.path))
     }
 }
+#endif

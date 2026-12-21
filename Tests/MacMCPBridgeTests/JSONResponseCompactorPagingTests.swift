@@ -1,39 +1,42 @@
 import Foundation
-import XCTest
+import Testing
 @testable import MacMCPBridge
 
 /// Regression: when not even one list item fit the budget, the compactor
 /// returned an empty page with `has_more: true` and `next_offset == offset`,
 /// so a client following the paging fields retried the same offset forever.
-final class JSONResponseCompactorPagingTests: XCTestCase {
-    func testPageWhereNoItemFitsNeverPointsBackToTheSameOffset() throws {
+///
+/// Written with Swift Testing so it also runs where only the Command Line
+/// Tools (no XCTest) are installed.
+struct JSONResponseCompactorPagingTests {
+    @Test func pageWhereNoItemFitsNeverPointsBackToTheSameOffset() throws {
         let result = try compactOversizedPage(offset: 40)
-        let page = try XCTUnwrap(
+        let page = try #require(
             try JSONSerialization.jsonObject(with: Data(result.utf8)) as? [String: Any],
             "result must stay a valid JSON object"
         )
 
-        XCTAssertEqual(page["truncated"] as? Bool, true)
+        #expect(page["truncated"] as? Bool == true)
         if page["has_more"] as? Bool == true {
-            let next = try XCTUnwrap(page["next_offset"] as? Int)
-            XCTAssertGreaterThan(next, 40, "next_offset must advance past the requested offset")
+            let next = try #require(page["next_offset"] as? Int)
+            #expect(next > 40, "next_offset must advance past the requested offset")
         }
         if let messages = page["messages"] as? [Any] {
-            XCTAssertFalse(messages.isEmpty, "an empty page with paging fields loops the caller")
+            #expect(!messages.isEmpty, "an empty page with paging fields loops the caller")
         }
     }
 
-    func testPageKeepsAtLeastOneItemWhenOneFits() throws {
+    @Test func pageKeepsAtLeastOneItemWhenOneFits() throws {
         let budget = 1_600
         let result = try compactOversizedPage(offset: 0, budget: budget)
-        XCTAssertLessThanOrEqual(result.utf8.count, budget)
-        let page = try XCTUnwrap(
+        #expect(result.utf8.count <= budget)
+        let page = try #require(
             try JSONSerialization.jsonObject(with: Data(result.utf8)) as? [String: Any]
         )
-        let messages = try XCTUnwrap(page["messages"] as? [Any])
-        XCTAssertEqual(messages.count, 1)
-        XCTAssertEqual(page["next_offset"] as? Int, 1)
-        XCTAssertEqual(page["has_more"] as? Bool, true)
+        let messages = try #require(page["messages"] as? [Any])
+        #expect(messages.count == 1)
+        #expect(page["next_offset"] as? Int == 1)
+        #expect(page["has_more"] as? Bool == true)
     }
 
     /// Each message carries a 1 000-character protected handle, which the
@@ -51,7 +54,7 @@ final class JSONResponseCompactorPagingTests: XCTestCase {
             "messages": messages
         ]
         let source = String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
-        return try XCTUnwrap(
+        return try #require(
             JSONResponseCompactor().compact(source, publicToolName: "mail.search") { $0.utf8.count <= budget }
         )
     }

@@ -1,3 +1,4 @@
+#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -197,3 +198,4 @@ final class MailSidecarConfigurationTests: XCTestCase {
         XCTAssertTrue(text.contains("from_address: \"reader@icloud.com\""))
     }
 }
+#endif
