@@ -57,17 +57,23 @@ struct UntrustedContentFilter: Sendable {
                 makeResult(data: data, publicToolName: publicToolName, markerID: markerID)
             )
         }
-        if fits(source) {
+        if publicToolName != "mail.search", fits(source) {
             return makeResult(data: source, publicToolName: publicToolName, markerID: markerID)
         }
         // A byte cut would leave a JSON payload unparseable, so JSON results
         // are reduced structurally and stay valid JSON.
-        if let compacted = JSONResponseCompactor().compact(
-            source,
-            publicToolName: publicToolName,
-            fits: fits
-        ) {
-            return makeResult(data: compacted, publicToolName: publicToolName, markerID: markerID)
+        do {
+            if let compacted = try JSONResponseCompactor().compact(
+                source,
+                publicToolName: publicToolName,
+                fits: fits
+            ) {
+                return makeResult(data: compacted, publicToolName: publicToolName, markerID: markerID)
+            }
+        } catch {
+            // Even the shortest JSON notice cannot fit its envelope.
+            // Never fall through to byte truncation for a JSON response.
+            return CallTool.Result(content: [.text("Response too large")], isError: true)
         }
         let bounded = Self.boundedUTF8(source, limit: limit)
         let publicResult = makeResult(

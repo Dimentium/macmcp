@@ -6,9 +6,6 @@ import Testing
 /// Regression: a 25-message `mail.search` page was cut at a byte boundary to
 /// fit the response budget, so ChatGPT received invalid JSON inside the
 /// untrusted-data envelope.
-///
-/// Written with Swift Testing so it also runs where only the Command Line
-/// Tools (no XCTest) are installed.
 struct MailSearchResponseJSONTests {
     @Test func twentyFiveMessageSearchPageStaysValidCompleteJSON() throws {
         let source = mailSearchOutput(count: 25)
@@ -75,8 +72,110 @@ struct MailSearchResponseJSONTests {
         let message = try payload(of: result)
         #expect(message["message_id"] as? String == messageID(uid: 42))
         let text = try #require(message["body_text"] as? String)
+        let limited = QuotedReplyLimiter().limitMailReadJSON(source)
+        let before = try #require(try JSONSerialization.jsonObject(with: Data(limited.utf8)) as? [String: Any])
+        let priorBody = try #require(before["body_text"] as? String)
+        #expect(text.utf8.count < priorBody.utf8.count)
         #expect(text.hasPrefix("Важное письмо"))
         #expect(text.hasSuffix("…[truncated]"))
+    }
+
+    @Test func rootArrayOverflowReturnsTruncatedObjectWithoutItems() throws {
+        let items: [[String: Any]] = (0..<3).map { index in
+            ["id": String(repeating: "\(index)", count: 1_000)]
+        }
+        let source = String(decoding: try JSONSerialization.data(withJSONObject: items), as: UTF8.self)
+        let budget = 4_000
+        let result = UntrustedContentFilter(maximumResponseBytes: budget).filter(
+            CallTool.Result(content: [.text(source)]),
+            publicToolName: "reminders.list",
+            markerID: "fixed"
+        )
+
+        #expect(result.isError == false)
+        #expect(try JSONEncoder().encode(Value(result)).count <= budget)
+        let object = try payload(of: result)
+        #expect(object["truncated"] as? Bool == true)
+        #expect(object["items"] == nil)
+    }
+
+    @Test func tinyBudgetReturnsShortTruncatedObject() throws {
+        let source = try jsonString([
+            "summary": "1 of 10 messages",
+            "returned": 1,
+            "offset": 0,
+            "next_offset": 1,
+            "has_more": true,
+            "messages": [
+                ["message_id": String(repeating: "a", count: 1_000), "seen": true]
+            ]
+        ])
+        let minimal = UntrustedContentFilter().filter(
+            CallTool.Result(content: [.text(#"{"truncated":true}"#)]),
+            publicToolName: "mail.search",
+            markerID: "fixed"
+        )
+        let budget = try JSONEncoder().encode(Value(minimal)).count
+        let result = UntrustedContentFilter(maximumResponseBytes: budget).filter(
+            CallTool.Result(content: [.text(source)]),
+            publicToolName: "mail.search",
+            markerID: "fixed"
+        )
+
+        #expect(result.isError == false)
+        #expect(try JSONEncoder().encode(Value(result)).count <= budget)
+        let object = try payload(of: result)
+        #expect(object["truncated"] as? Bool == true)
+        #expect(object["note"] == nil)
+        #expect(object.count == 1)
+    }
+
+    @Test func uncompactedSearchPageDropsCursorBeyondPolicyMaximum() throws {
+        let source = mailSearchOutput(count: 2, offset: 9_999, totalMatches: 10_020)
+        let result = UntrustedContentFilter().filter(
+            CallTool.Result(content: [.text(source)]),
+            publicToolName: "mail.search",
+            markerID: "fixed"
+        )
+
+        #expect(result.isError == false)
+        #expect(try JSONEncoder().encode(Value(result)).count <= UntrustedContentFilter().maximumResponseBytes)
+        let page = try payload(of: result)
+        let messages = try #require(page["messages"] as? [[String: Any]])
+        #expect(messages.count == 2)
+        #expect(messages.first?["message_id"] as? String == messageID(uid: 1_000))
+        #expect(page["next_offset"] == nil)
+        #expect(page["has_more"] == nil)
+        #expect(page["truncated"] as? Bool == true)
+    }
+
+    @Test func finalPageWithZeroCursorIsNotMarkedTruncated() throws {
+        let source = #"{"offset":40,"has_more":false,"next_offset":0,"messages":[]}"#
+        let result = UntrustedContentFilter().filter(
+            CallTool.Result(content: [.text(source)]),
+            publicToolName: "mail.search"
+        )
+        let page = try payload(of: result)
+        #expect(page["truncated"] == nil)
+        #expect(page["has_more"] as? Bool == false)
+    }
+
+    @Test func budgetTooSmallForEnvelopeReturnsAnError() throws {
+        let budget = 128
+        let result = UntrustedContentFilter(maximumResponseBytes: budget).filter(
+            CallTool.Result(content: [.text(#"{"messages":[]}"#)]),
+            publicToolName: "mail.search"
+        )
+        #expect(result.isError == true)
+        #expect(try JSONEncoder().encode(Value(result)).count <= budget)
+    }
+
+    @Test func shorteningIncludesMarkerInTheLimit() throws {
+        let original = String(repeating: "a", count: 81)
+        let shortened = try #require(JSONResponseCompactor.capStrings(original, at: 80, key: "subject") as? String)
+        #expect(shortened.hasSuffix(JSONResponseCompactor.truncationMarker))
+        #expect(shortened.count <= 80)
+        #expect(shortened.utf8.count < original.utf8.count)
     }
 
     @Test func plainTextStillUsesByteBound() {
@@ -98,7 +197,7 @@ struct MailSearchResponseJSONTests {
     /// Mirrors mail-mcp `searchOutput`, serialized like Go `json.Marshal`
     /// (compact, `<`/`>` escaped as `\u003c`/`\u003e`). Subjects are realistic
     /// non-ASCII text, which costs two UTF-8 bytes per character.
-    private func mailSearchOutput(count: Int, offset: Int = 0) -> String {
+    private func mailSearchOutput(count: Int, offset: Int = 0, totalMatches: Int = 120) -> String {
         let messages = (0..<count).map { index -> String in
             let uid = 1_000 - index
             return """
@@ -106,7 +205,7 @@ struct MailSearchResponseJSONTests {
             """
         }
         return """
-        {"summary":"\(count) of 120 messages in INBOX","folder":"INBOX","total_matches":120,"returned":\(count),"offset":\(offset),"next_offset":\(offset + count),"has_more":true,"messages":[\(messages.joined(separator: ","))]}
+        {"summary":"\(count) of \(totalMatches) messages in INBOX","folder":"INBOX","total_matches":\(totalMatches),"returned":\(count),"offset":\(offset),"next_offset":\(offset + count),"has_more":true,"messages":[\(messages.joined(separator: ","))]}
         """
     }
 

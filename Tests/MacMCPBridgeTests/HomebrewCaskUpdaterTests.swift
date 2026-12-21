@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -123,4 +122,3 @@ final class HomebrewCaskUpdaterTests: XCTestCase {
         HomebrewCommandResult(status: 0, standardOutput: Data(json.utf8))
     }
 }
-#endif

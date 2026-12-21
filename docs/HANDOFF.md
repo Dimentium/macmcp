@@ -337,7 +337,10 @@ Do not manually replace the Cask unless diagnosing a failed release step.
    the remote transport. The current tool surface has not exposed the reply
    action and `mail_server_info` failed in this session. Local release
    acceptance passes for both configured mail accounts, all 22 tools,
-   Calendar, and Reminders.
+   Calendar, and Reminders. With the new response filter installed, verify
+   a 25-message search with non-ASCII subjects through ChatGPT, read a
+   returned message by ID and check consecutive pages for duplicate IDs
+   on a stable result set.
 2. Once refreshed, run controlled To/Cc/Bcc and reply-draft create/update
    acceptance through ChatGPT using the checks in `docs/RELEASING.md`.
 3. Clarify and, only if needed, validate a genuine Codex/API

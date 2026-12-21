@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -355,4 +354,3 @@ private final class TestCredentialStore: CredentialStore, @unchecked Sendable {
         secrets.removeValue(forKey: account)
     }
 }
-#endif

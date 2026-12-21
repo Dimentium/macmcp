@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import AppKit
 import XCTest
 @testable import MacMCPBridge
@@ -375,4 +374,3 @@ final class MenuBarHostTests: XCTestCase {
         return directory.appendingPathComponent("launch.json")
     }
 }
-#endif

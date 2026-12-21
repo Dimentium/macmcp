@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import XCTest
 @testable import MacMCPBridge
 
@@ -21,4 +20,3 @@ final class LocalUserPathsTests: XCTestCase {
         )
     }
 }
-#endif

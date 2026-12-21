@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -31,4 +30,3 @@ final class ChatGPTTunnelAccessStoreTests: XCTestCase {
             .appendingPathComponent("tunnel-access.json")
     }
 }
-#endif

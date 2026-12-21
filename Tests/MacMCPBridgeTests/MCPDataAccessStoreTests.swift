@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import MCP
 import XCTest
@@ -167,4 +166,3 @@ final class MCPDataAccessStoreTests: XCTestCase {
         return directory
     }
 }
-#endif

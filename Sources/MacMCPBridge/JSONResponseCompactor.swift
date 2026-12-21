@@ -27,22 +27,35 @@ struct JSONResponseCompactor: Sendable {
         self.minimumStringLength = minimumStringLength
     }
 
+    enum CompactionError: Error { case insufficientBudget }
+
     /// Returns `nil` when `source` is not a JSON object or array; the caller
     /// then falls back to plain-text bounding.
     func compact(
         _ source: String,
         publicToolName: String,
         fits: (String) -> Bool
-    ) -> String? {
+    ) throws -> String? {
         guard let data = source.data(using: .utf8),
               let root = try? JSONSerialization.jsonObject(with: data),
               root is [String: Any] || root is [Any]
         else { return nil }
 
+        let isMailSearch = publicToolName == "mail.search"
         var candidate = root
+        // ReaderPolicy clamps out-of-range requests even when the original
+        // sidecar page fits. Do not send clients back to the same page.
+        if isMailSearch, var page = root as? [String: Any],
+           page["has_more"] as? Bool == true || (page["has_more"] == nil && page["next_offset"] is NSNumber),
+           !Self.hasReachableCursor(page) {
+            Self.stopPaging(&page)
+            candidate = page
+        } else if isMailSearch, fits(source) {
+            return source
+        }
         if let encoded = Self.encode(candidate), fits(encoded) { return encoded }
 
-        if publicToolName == "mail.search" {
+        if isMailSearch {
             for stage in [MailSearchStage.redundantFields, .recipients] {
                 candidate = Self.compactMailSearch(candidate, stage: stage)
                 if let encoded = Self.encode(candidate), fits(encoded) { return encoded }
@@ -71,7 +84,7 @@ struct JSONResponseCompactor: Sendable {
             candidate = capped
         }
 
-        if let trimmed = Self.trimLargestList(candidate, fits: fits) {
+        if let trimmed = Self.trimLargestList(candidate, isMailSearch: isMailSearch, fits: fits) {
             return trimmed
         }
 
@@ -79,7 +92,10 @@ struct JSONResponseCompactor: Sendable {
             "truncated": true,
             "note": "The result exceeded the MacMCP response budget. Narrow the request or use a smaller limit."
         ]
-        return Self.encode(note) ?? "{}"
+        if let encoded = Self.encode(note), fits(encoded) { return encoded }
+        let minimal = #"{"truncated":true}"#
+        guard fits(minimal) else { throw CompactionError.insufficientBudget }
+        return minimal
     }
 
     // MARK: - mail.search
@@ -151,7 +167,11 @@ struct JSONResponseCompactor: Sendable {
         if let string = value as? String {
             if let key, protectedKeys.contains(key) { return string }
             guard string.count > limit else { return string }
-            return String(string.prefix(limit)) + truncationMarker
+            // Reserve enough characters even for ASCII text followed by a
+            // multi-byte marker. The encoded result must actually shrink.
+            let prefixLength = max(0, limit - truncationMarker.utf8.count)
+            let shortened = String(string.prefix(prefixLength)) + truncationMarker
+            return shortened.utf8.count < string.utf8.count ? shortened : string
         }
         if let object = value as? [String: Any] {
             var result: [String: Any] = [:]
@@ -168,30 +188,27 @@ struct JSONResponseCompactor: Sendable {
 
     // MARK: - Lists
 
-    private static func trimLargestList(_ root: Any, fits: (String) -> Bool) -> String? {
-        let build: (Int) -> Any
-        let count: Int
-        if let array = root as? [Any] {
-            count = array.count
-            build = { Array(array.prefix($0)) }
-        } else if let object = root as? [String: Any],
-                  let (key, array) = largestList(in: object) {
-            count = array.count
-            build = { kept in trimmedObject(object, key: key, list: array, kept: kept) }
-        } else {
-            return nil
-        }
+    private static func trimLargestList(
+        _ root: Any,
+        isMailSearch: Bool,
+        fits: (String) -> Bool
+    ) -> String? {
+        // A root array has nowhere to flag a missing suffix. Use the
+        // explicit over-budget response instead of a silent prefix.
+        guard let object = root as? [String: Any],
+              let (key, array) = largestList(in: object) else { return nil }
 
         // Keep at least one item: an empty page with `has_more` and
         // `next_offset == offset` would make the caller retry the same offset
         // forever. When not even one item fits, return nil so the caller gets
         // the "narrow the request" note instead.
         var lower = 1
-        var upper = count - 1
+        var upper = array.count - 1
         var best: String?
         while lower <= upper {
             let middle = lower + (upper - lower) / 2
-            if let encoded = encode(build(middle)), fits(encoded) {
+            let page = trimmedObject(object, key: key, list: array, kept: middle, isMailSearch: isMailSearch)
+            if let encoded = encode(page), fits(encoded) {
                 best = encoded
                 lower = middle + 1
             } else {
@@ -203,7 +220,7 @@ struct JSONResponseCompactor: Sendable {
 
     private static func largestList(in object: [String: Any]) -> (String, [Any])? {
         object.compactMap { key, value -> (String, [Any], Int)? in
-            guard let array = value as? [Any], !array.isEmpty else { return nil }
+            guard key != "omitted_fields", let array = value as? [Any], !array.isEmpty else { return nil }
             return (key, array, encode(array)?.utf8.count ?? 0)
         }
         .max { $0.2 < $1.2 }
@@ -214,22 +231,48 @@ struct JSONResponseCompactor: Sendable {
         _ object: [String: Any],
         key: String,
         list: [Any],
-        kept: Int
+        kept: Int,
+        isMailSearch: Bool
     ) -> [String: Any] {
         var result = object
         result[key] = Array(list.prefix(kept))
         result["truncated"] = true
-        if result["returned"] != nil {
-            result["returned"] = kept
+        let note = "Only \(kept) of \(list.count) \(key) fit the MacMCP response budget."
+        result["truncation_note"] = note
+        guard isMailSearch, key == "messages" else { return result }
+
+        result["returned"] = kept
+        result["summary"] = nil
+        guard let offset = validOffset(result["offset"]),
+              kept <= ReaderPolicy.maximumMailSearchOffset - offset else {
+            stopPaging(&result)
+            return result
         }
-        if let offset = (result["offset"] as? NSNumber)?.intValue {
-            result["next_offset"] = offset + kept
-            result["has_more"] = true
-            result["truncation_note"] = "Only \(kept) of \(list.count) \(key) fit the MacMCP response budget. Call again with offset \(offset + kept) for the rest."
-        } else {
-            result["truncation_note"] = "Only \(kept) of \(list.count) \(key) fit the MacMCP response budget."
-        }
+        result["next_offset"] = offset + kept
+        result["has_more"] = true
+        result["truncation_note"] = note + " Call again with offset \(offset + kept) for the rest."
         return result
+    }
+
+    private static func validOffset(_ value: Any?) -> Int? {
+        guard let number = value as? NSNumber,
+              CFGetTypeID(number) != CFBooleanGetTypeID(),
+              let offset = number as? Int,
+              (0...ReaderPolicy.maximumMailSearchOffset).contains(offset) else { return nil }
+        return offset
+    }
+
+    private static func hasReachableCursor(_ page: [String: Any]) -> Bool {
+        guard let next = validOffset(page["next_offset"]),
+              let current = validOffset(page["offset"] ?? 0) else { return false }
+        return next > current
+    }
+
+    private static func stopPaging(_ page: inout [String: Any]) {
+        page["next_offset"] = nil
+        page["has_more"] = nil
+        page["truncated"] = true
+        page["truncation_note"] = "Cannot continue at this offset. Narrow the search, for example by date."
     }
 
     static func encode(_ value: Any) -> String? {

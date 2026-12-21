@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -316,4 +315,3 @@ final class ChatGPTTunnelSupervisorTests: XCTestCase {
         throw NSError(domain: "ChatGPTTunnelSupervisorTests", code: 2)
     }
 }
-#endif

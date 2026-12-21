@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 
@@ -527,4 +526,3 @@ final class PackagingScriptTests: XCTestCase {
     }
 
 }
-#endif

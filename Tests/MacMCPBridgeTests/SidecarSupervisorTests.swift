@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Darwin
 import Foundation
 import XCTest
@@ -100,4 +99,3 @@ final class SidecarSupervisorTests: XCTestCase {
         }
     }
 }
-#endif

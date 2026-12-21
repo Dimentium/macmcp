@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -263,4 +262,3 @@ final class AppLaunchConfigurationStoreTests: XCTestCase {
         return directory.appendingPathComponent("launch.json")
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -142,4 +141,3 @@ final class SettingsWindowTests: XCTestCase {
         XCTAssertFalse(invoked)
     }
 }
-#endif

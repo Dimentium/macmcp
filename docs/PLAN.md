@@ -97,7 +97,7 @@ open.
    consecutive remote mail calls after reconnect. Continue validating
    account-gated remote mail actions. A connector disabled in one existing
    ChatGPT chat was a per-chat state issue; subsequent signed Cask updates
-   have not broken existing chats. The public untrusted-data envelope is bounded below 32 KB
+   have not broken existing chats. The public untrusted-data envelope is limited to 32,000 bytes
    after JSON escaping and duplication into both MCP response fields, and JSON
    payloads are shrunk structurally so they always stay valid JSON; this
    keeps large mail, Calendar, Reminder, and attachment results within a

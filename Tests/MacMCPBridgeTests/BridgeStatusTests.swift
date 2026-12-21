@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import XCTest
 import MCP
 @testable import MacMCPBridge
@@ -166,4 +165,3 @@ final class BridgeStatusTests: XCTestCase {
         return text
     }
 }
-#endif

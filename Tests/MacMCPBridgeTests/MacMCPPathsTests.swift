@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -30,4 +29,3 @@ final class MacMCPPathsTests: XCTestCase {
         )
     }
 }
-#endif

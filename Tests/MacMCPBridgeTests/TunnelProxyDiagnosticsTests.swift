@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import Foundation
 import XCTest
 @testable import MacMCPBridge
@@ -66,4 +65,3 @@ final class TunnelProxyDiagnosticsTests: XCTestCase {
         return directory
     }
 }
-#endif
