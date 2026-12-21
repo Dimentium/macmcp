@@ -39,8 +39,10 @@ personal data.
   advertises a continuation only when the next offset is at most 10,000.
   Beyond that limit, narrow the search by date. A root array that would
   lose items produces an explicit truncation notice.
-  Recheck a 25-message search, follow-up `mail.read` by ID and pagination
-  without duplicates through ChatGPT. A fresh chat has completed consecutive mail calls
+  On 2026-12-21 a signed build of the fix passed a 25-message search, a
+  follow-up `mail.read` by ID and a second page without duplicates, both
+  locally on two accounts and through ChatGPT. The local responses did not need
+  shortening. A fresh chat has completed consecutive mail calls
   through the same live tunnel. Start a new chat when an older chat has already
   disabled its connector; a branch may help because it creates a new chat, but
   is not a reliable repair for an already disabled tool session.

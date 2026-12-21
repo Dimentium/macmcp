@@ -10,6 +10,15 @@ before publication.
 Unreleased
 ----------
 
+0.2.38 - 2026-12-21
+-------------------
+
+- Fix invalid JSON when a mail search returns 25 messages. Large results are now
+  shortened structurally within a 32 KB response limit, stay valid JSON, and
+  keep message IDs for follow-up reads.
+- Recalculate mail pagination when a page is shortened, and stop offering a
+  next page beyond the supported offset of 10,000.
+
 0.2.37 - 2026-11-19
 -------------------
 
