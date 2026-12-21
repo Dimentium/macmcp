@@ -71,6 +71,7 @@ enum ReaderPolicyError: LocalizedError, Equatable {
 }
 
 struct ReaderPolicy: Sendable {
+    static let maximumMailSearchOffset = 10_000
     static let mailSidecarID = "mail"
     static let eventKitSidecarID = "eventkit"
 
@@ -100,7 +101,7 @@ struct ReaderPolicy: Sendable {
                 "since", "before", "unseen", "seen", "flagged", "limit", "offset"
             ],
             defaultArguments: ["limit": .int(25)],
-            maximumIntegers: ["limit": 25, "offset": 10_000]
+            maximumIntegers: ["limit": 25, "offset": maximumMailSearchOffset]
         ),
         ReaderToolRule(
             publicName: "mail.read",

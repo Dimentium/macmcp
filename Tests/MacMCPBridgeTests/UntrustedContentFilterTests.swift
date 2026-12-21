@@ -52,7 +52,7 @@ final class UntrustedContentFilterTests: XCTestCase {
         )
 
         let encoded = try JSONEncoder().encode(Value(result))
-        XCTAssertLessThanOrEqual(encoded.count, 12_000)
+        XCTAssertLessThanOrEqual(encoded.count, UntrustedContentFilter().maximumResponseBytes)
         XCTAssertTrue(text(from: result).contains("[truncated]"))
     }
 
