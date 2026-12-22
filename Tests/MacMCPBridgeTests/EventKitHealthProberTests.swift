@@ -19,7 +19,7 @@ private actor FakeEventKitProbeClient {
     private var behaviors: [String: ProbeBehavior]
     private var continuation: CheckedContinuation<Void, Never>?
     private var blocked = false
-    private var unblocked = false
+    private(set) var unblocked = false
     private(set) var calls: [String] = []
 
     init(behaviors: [String: ProbeBehavior]) {
@@ -133,8 +133,10 @@ final class EventKitHealthProberTests: XCTestCase {
         let elapsed = Date().timeIntervalSince(started)
         let status = await source.snapshot()
         let calls = await client.calls
+        let cleanedUp = await client.unblocked
         XCTAssertGreaterThanOrEqual(elapsed, 0.08)
         XCTAssertLessThan(elapsed, 1.0)
+        XCTAssertTrue(cleanedUp, "the timeout must run the cleanup handler")
         XCTAssertEqual(status.calendar, .unavailable)
         XCTAssertEqual(status.reminders, .ready)
         XCTAssertEqual(calls, ["calendar.list", "reminders.list"])

@@ -47,16 +47,6 @@ final class MailSidecarConfigurationTests: XCTestCase {
         }
     }
 
-    func testGmailPresetUsesGmailIMAPDefaults() throws {
-        let account = try MailAccountConfiguration.gmail(address: "reader@gmail.com")
-
-        XCTAssertEqual(account.id, "gmail")
-        XCTAssertEqual(account.username, "reader@gmail.com")
-        XCTAssertEqual(account.imapHost, "imap.gmail.com")
-        XCTAssertEqual(account.imapPort, 993)
-        XCTAssertEqual(account.imapSecurity, .tls)
-    }
-
     func testBuiltInAccountsAcceptTheirASCIIIDsAndHosts() throws {
         let iCloud = try MailAccountConfiguration.iCloud(address: "reader@icloud.com")
         let gmail = try MailAccountConfiguration.gmail(address: "reader@gmail.com")

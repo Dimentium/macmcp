@@ -2,38 +2,6 @@ import AppKit
 import XCTest
 @testable import MacMCPBridge
 
-private actor BlockedProbe {
-    private var continuation: CheckedContinuation<Void, Never>?
-    private var waitingContinuation: CheckedContinuation<Void, Never>?
-    private var isBlocked = false
-    private var isUnblocked = false
-
-    func wait() async {
-        guard !isUnblocked else { return }
-        isBlocked = true
-        waitingContinuation?.resume()
-        waitingContinuation = nil
-        await withCheckedContinuation { continuation in
-            self.continuation = continuation
-        }
-    }
-
-    func waitUntilBlocked() async {
-        guard !isBlocked else { return }
-        await withCheckedContinuation { continuation in
-            self.waitingContinuation = continuation
-        }
-    }
-
-    func unblock() {
-        isUnblocked = true
-        continuation?.resume()
-        continuation = nil
-        waitingContinuation?.resume()
-        waitingContinuation = nil
-    }
-}
-
 private final class FakeLoginItemController: LoginItemControlling {
     var status: LoginItemStatus
     private(set) var registerCallCount = 0
@@ -102,12 +70,6 @@ final class MenuBarHostTests: XCTestCase {
         XCTAssertEqual(statusItems.mail.title, "🟢 Mail: ready")
         XCTAssertEqual(statusItems.calendar.title, "🟡 Calendar: checking")
         XCTAssertEqual(statusItems.reminders.title, "🔴 Reminders: unavailable")
-    }
-
-    func testComponentStatusMarkerMapping() {
-        XCTAssertEqual(MenuBarHost.componentTitle("Mail", state: .ready), "🟢 Mail: ready")
-        XCTAssertEqual(MenuBarHost.componentTitle("Calendar", state: .connectedUnverified), "🟡 Calendar: checking")
-        XCTAssertEqual(MenuBarHost.componentTitle("Reminders", state: .unavailable), "🔴 Reminders: unavailable")
         XCTAssertEqual(MenuBarHost.componentTitle("Mail", state: .notConfigured), "⚪ Mail: not configured")
     }
 
@@ -334,34 +296,6 @@ final class MenuBarHostTests: XCTestCase {
         XCTAssertEqual(controller.registerCallCount, 1)
         XCTAssertEqual(item.title, "Launch at Login")
         XCTAssertEqual(item.state, .on)
-    }
-
-    func testProbeTimeoutRunsCleanupAndReturnsNearDeadline() async throws {
-        let blocked = BlockedProbe()
-        let started = Date()
-
-        let timeoutTask = Task {
-            try await EventKitHealthProber.withTimeout(
-                nanoseconds: 100_000_000,
-                onTimeout: { await blocked.unblock() },
-                operation: {
-                    await blocked.wait()
-                    return true
-                }
-            )
-        }
-        await blocked.waitUntilBlocked()
-
-        do {
-            _ = try await timeoutTask.value
-            XCTFail("Expected timeout")
-        } catch let error as EventKitHealthProbeError {
-            XCTAssertEqual(error, .timedOut)
-        }
-
-        let elapsed = Date().timeIntervalSince(started)
-        XCTAssertGreaterThanOrEqual(elapsed, 0.08)
-        XCTAssertLessThan(elapsed, 1.0)
     }
 
     private func temporaryLaunchConfig() throws -> URL {

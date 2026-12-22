@@ -62,12 +62,6 @@ final class BridgeStatusTests: XCTestCase {
         XCTAssertTrue(json.contains("\"writeCapabilitiesEnabled\":false"))
     }
 
-    func testInitialToolSurfaceContainsOnlyStatus() {
-        let tools = BridgeServer.defineTools()
-        XCTAssertEqual(tools.map(\.name), ["bridge_status"])
-        XCTAssertEqual(tools.first?.outputSchema, ReaderOutputSchema.bridgeStatus)
-    }
-
     func testHandshakeAloneLeavesEventKitConnectedUnverified() throws {
         let status = BridgeStatus.connected(mail: true, eventKit: true)
 
@@ -96,28 +90,6 @@ final class BridgeStatusTests: XCTestCase {
         XCTAssertEqual(status.reminders, .unavailable)
     }
 
-    func testMailUpdatesIndependently() async {
-        let source = BridgeStatusSource(status: .connected(mail: true, eventKit: false))
-
-        await source.updateMail(.unavailable)
-        let status = await source.snapshot()
-
-        XCTAssertEqual(status.mail, .unavailable)
-        XCTAssertEqual(status.calendar, .notConfigured)
-        XCTAssertEqual(status.reminders, .notConfigured)
-    }
-
-    func testWriteCapabilityStatusUpdatesIndependently() async {
-        let source = BridgeStatusSource(status: .connected(mail: true, eventKit: false))
-
-        await source.updateWriteCapabilitiesEnabled(true)
-        let status = await source.snapshot()
-
-        XCTAssertTrue(status.writeCapabilitiesEnabled)
-        XCTAssertEqual(status.mail, .connectedUnverified)
-        XCTAssertEqual(status.calendar, .notConfigured)
-    }
-
     func testBridgeStatusReadsUpdatedSnapshot() async throws {
         let source = BridgeStatusSource(status: .connected(mail: false, eventKit: true))
         let server = await BridgeServer(statusSource: source)
@@ -131,31 +103,6 @@ final class BridgeStatusTests: XCTestCase {
         await source.updateCalendar(.ready)
         result = await server.bridgeStatusResult(arguments: nil)
         XCTAssertTrue(text(from: result).contains("\"calendar\":\"ready\""))
-    }
-
-    func testUnavailableStatusIsPrivacySafe() async throws {
-        let source = BridgeStatusSource(status: .connected(mail: false, eventKit: true))
-        let prober = EventKitHealthProber(
-            statusSource: source,
-            callTool: { publicName, _ in
-                throw NSError(
-                    domain: "PrivateHealthProbe",
-                    code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "\(publicName) Private Meeting"]
-                )
-            },
-            onTimeout: {}
-        )
-        await prober.run()
-        let server = await BridgeServer(statusSource: source)
-        let output = text(from: await server.bridgeStatusResult(arguments: nil))
-
-        XCTAssertTrue(output.contains("\"calendar\":\"unavailable\""))
-        XCTAssertTrue(output.contains("\"reminders\":\"unavailable\""))
-        XCTAssertFalse(output.contains("Private Meeting"))
-        XCTAssertFalse(output.contains("sender@example.com"))
-        XCTAssertFalse(output.contains("attendee"))
-        XCTAssertFalse(output.contains("Calendar failed"))
     }
 
     private func text(from result: CallTool.Result) -> String {

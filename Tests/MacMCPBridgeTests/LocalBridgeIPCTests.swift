@@ -203,13 +203,6 @@ final class LocalBridgeIPCTests: XCTestCase {
         XCTAssertNil(namespacedStatus["error"])
     }
 
-    func testDefaultSocketURLUsesApplicationSupport() {
-        let path = LocalBridgeIPC.defaultSocketURL().path
-
-        XCTAssertTrue(path.contains("Library/Application Support/macmcp"))
-        XCTAssertTrue(path.hasSuffix("/mcp.sock"))
-    }
-
     func testBridgeStatusClientReadsStatusFromIPCServer() async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

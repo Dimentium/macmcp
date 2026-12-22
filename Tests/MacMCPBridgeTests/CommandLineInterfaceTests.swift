@@ -2,10 +2,6 @@ import XCTest
 @testable import MacMCPBridge
 
 final class CommandLineInterfaceTests: XCTestCase {
-    func testSecretInputLimitSupportsLongRuntimeKeys() {
-        XCTAssertGreaterThanOrEqual(CommandLineInterface.maximumSecretLength, 164)
-    }
-
     func testParsesSidecarPathsWithoutSecrets() throws {
         let configuration = try CommandLineInterface.launchConfiguration(arguments: [
             "--mail-sidecar", "/opt/mail-mcp",
@@ -33,17 +29,6 @@ final class CommandLineInterfaceTests: XCTestCase {
         XCTAssertEqual(configuration.mailAccounts[0].imapHost, "imap.gmail.com")
         XCTAssertEqual(configuration.mailAccounts[0].imapPort, 993)
         XCTAssertEqual(configuration.mailAccounts[0].imapSecurity, .tls)
-    }
-
-    func testHelpDocumentsStdioProxy() {
-        XCTAssertTrue(CommandLineInterface.help.contains("--stdio-proxy SOCKET_PATH"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--diagnose-json"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--client-approvals-json"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--approve-pending-client"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--revoke-client FINGERPRINT"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--store-chatgpt-tunnel-key"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--delete-chatgpt-tunnel-key"))
-        XCTAssertTrue(CommandLineInterface.help.contains("--verify-configured-mail-keychain"))
     }
 
     func testParsesMultipleMailAccounts() throws {

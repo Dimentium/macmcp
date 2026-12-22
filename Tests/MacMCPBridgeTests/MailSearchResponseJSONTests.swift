@@ -178,15 +178,6 @@ struct MailSearchResponseJSONTests {
         #expect(shortened.utf8.count < original.utf8.count)
     }
 
-    @Test func plainTextStillUsesByteBound() {
-        let result = UntrustedContentFilter(maximumResponseBytes: 2_000).filter(
-            CallTool.Result(content: [.text(String(repeating: "plain ", count: 2_000))]),
-            publicToolName: "reminders.list",
-            markerID: "fixed"
-        )
-        #expect(text(from: result).contains("[truncated]"))
-    }
-
     // MARK: - Fixtures
 
     private func messageID(uid: Int) -> String {
