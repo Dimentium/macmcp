@@ -32,7 +32,7 @@ the `.p8` file, API key ID, issuer ID, or passwords in this repository.
 
 The release build compiles the bridge, `mail-mcp`, and `CheICalMCP` from their
 pinned source revisions. Install Xcode Command Line Tools with Swift 6.1 or
-later, Go 1.25.4 or later, Git, and Python 3. The release Mac also needs
+later, Go 1.26.0 or later, Git, and Python 3. The release Mac also needs
 outbound access to GitHub, the Go module proxy, and the pinned Swift package
 repositories while building.
 

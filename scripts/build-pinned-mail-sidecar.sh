@@ -6,7 +6,9 @@ MAIL_VERSION="v1.2.5"
 MAIL_COMMIT="fefb9c4c4a548ec7e960880b96e268ffc0e6915b"
 MAIL_GO_MOD_SHA256="41c501de585b0948adc7aadf0c80f493d79a29779f1648b99124a20388d643b4"
 MAIL_GO_SUM_SHA256="65acf0c5d1563f6749f1fb495f8b1a03edf7882a0e2febb73ed659604062d5e6"
-MAIL_MINIMUM_GO_VERSION="1.25.4"
+MAIL_PATCHED_GO_MOD_SHA256="608ffd638b1e720cf091df9aef0677d550568aec54a0eb7af515597a775a2cd6"
+MAIL_PATCHED_GO_SUM_SHA256="147d08e663fbaa6d3ac969fe41b11c9d92dbbeed829c36d4c9433907ce1e3be8"
+MAIL_MINIMUM_GO_VERSION="1.26.0"
 
 usage() {
   cat <<'EOF'
@@ -129,25 +131,42 @@ fi
 echo "Building pinned mail-mcp $MAIL_VERSION from $MAIL_COMMIT" >&2
 retry_git_network "mail-mcp fetch" git -C "$mail_src" fetch --tags origin >&2
 git -C "$mail_src" checkout --detach "$MAIL_COMMIT" >&2
+# Verify the pinned commit itself: a reused checkout may already carry the
+# reviewed overlays below in its working tree.
 for spec in "go.mod:$MAIL_GO_MOD_SHA256" "go.sum:$MAIL_GO_SUM_SHA256"; do
   filename="${spec%%:*}"
   expected_sha256="${spec#*:}"
-  actual_sha256="$(shasum -a 256 "$mail_src/$filename" | awk '{print $1}')"
+  actual_sha256="$(git -C "$mail_src" show "$MAIL_COMMIT:$filename" | shasum -a 256 | awk '{print $1}')"
   if [[ "$actual_sha256" != "$expected_sha256" ]]; then
     echo "mail-mcp $filename checksum mismatch" >&2
     exit 1
   fi
 done
 
-mail_patch="$project_dir/Packaging/Patches/mail-mcp-managed-draft-recipients.patch"
-if git -C "$mail_src" apply --unidiff-zero --reverse --check "$mail_patch" >/dev/null 2>&1; then
-  echo "mail-mcp managed-draft recipient patch is already applied" >&2
-elif git -C "$mail_src" apply --unidiff-zero --check "$mail_patch"; then
-  git -C "$mail_src" apply --unidiff-zero "$mail_patch"
-else
-  echo "mail-mcp managed-draft recipient patch does not apply to the pinned source" >&2
-  exit 1
-fi
+apply_mail_patch() {
+  local label="$1"
+  local patch="$project_dir/Packaging/Patches/$2"
+  if git -C "$mail_src" apply --unidiff-zero --reverse --check "$patch" >/dev/null 2>&1; then
+    echo "mail-mcp $label patch is already applied" >&2
+  elif git -C "$mail_src" apply --unidiff-zero --check "$patch"; then
+    git -C "$mail_src" apply --unidiff-zero "$patch"
+  else
+    echo "mail-mcp $label patch does not apply to the pinned source" >&2
+    exit 1
+  fi
+}
+
+apply_mail_patch "managed-draft recipient" "mail-mcp-managed-draft-recipients.patch"
+apply_mail_patch "Go module update" "mail-mcp-go-modules.patch"
+for spec in "go.mod:$MAIL_PATCHED_GO_MOD_SHA256" "go.sum:$MAIL_PATCHED_GO_SUM_SHA256"; do
+  filename="${spec%%:*}"
+  expected_sha256="${spec#*:}"
+  actual_sha256="$(shasum -a 256 "$mail_src/$filename" | awk '{print $1}')"
+  if [[ "$actual_sha256" != "$expected_sha256" ]]; then
+    echo "mail-mcp patched $filename checksum mismatch" >&2
+    exit 1
+  fi
+done
 
 GOWORK=off GOFLAGS= go -C "$mail_src" build -trimpath -mod=readonly -buildvcs=false \
   -ldflags "-s -w -X main.version=$MAIL_VERSION" \

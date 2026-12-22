@@ -25,7 +25,9 @@ contract. MacMCP also applies the checked-in
 `Packaging/Patches/mail-mcp-managed-draft-recipients.patch` overlay to the
 pinned source, allowing optional To/Cc/Bcc addresses on managed drafts and
 managed replies while preserving recipients and thread headers on updates.
-The patch does not change the verified Go module graph. When a server
+A second overlay, `Packaging/Patches/mail-mcp-go-modules.patch`, raises the
+`golang.org/x` modules to patched releases. The build verifies `go.mod` and
+`go.sum` hashes both at the pinned commit and after the overlay. When a server
 rejects `LIST ... RETURN (SPECIAL-USE)`, it retries plain IMAP `LIST`. This
 keeps server-declared roles for Gmail while restoring folder discovery for
 iCloud Mail. The behavior has dedicated unit coverage.

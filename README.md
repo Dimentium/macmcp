@@ -134,7 +134,7 @@ not start the mail or EventKit sidecars itself.
 ### Advanced: source install
 
 Use this path only to inspect or build MacMCP locally. It requires macOS 14 or
-later, Xcode Command Line Tools with Swift 6.1 or later, Homebrew, Go 1.25.4 or
+later, Xcode Command Line Tools with Swift 6.1 or later, Homebrew, Go 1.26.0 or
 later, and network access to the pinned GitHub and Swift package sources.
 
 ```bash

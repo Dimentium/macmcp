@@ -186,7 +186,7 @@ final class PackagingScriptTests: XCTestCase {
         XCTAssertTrue(script.contains("MAIL_COMMIT=\"fefb9c4c4a548ec7e960880b96e268ffc0e6915b\""))
         XCTAssertTrue(script.contains("MAIL_GO_MOD_SHA256=\"41c501de585b0948adc7aadf0c80f493d79a29779f1648b99124a20388d643b4\""))
         XCTAssertTrue(script.contains("MAIL_GO_SUM_SHA256=\"65acf0c5d1563f6749f1fb495f8b1a03edf7882a0e2febb73ed659604062d5e6\""))
-        XCTAssertTrue(script.contains("MAIL_MINIMUM_GO_VERSION=\"1.25.4\""))
+        XCTAssertTrue(script.contains("MAIL_MINIMUM_GO_VERSION=\"1.26.0\""))
         XCTAssertTrue(script.contains("mail-mcp requires Go $MAIL_MINIMUM_GO_VERSION or later"))
         XCTAssertTrue(script.contains("remote get-url origin"))
         XCTAssertTrue(script.contains("retry_git_network()"))
@@ -197,6 +197,11 @@ final class PackagingScriptTests: XCTestCase {
         XCTAssertTrue(script.contains("\"go.mod:$MAIL_GO_MOD_SHA256\""))
         XCTAssertTrue(script.contains("\"go.sum:$MAIL_GO_SUM_SHA256\""))
         XCTAssertTrue(script.contains("mail-mcp $filename checksum mismatch"))
+        XCTAssertTrue(script.contains("git -C \"$mail_src\" show \"$MAIL_COMMIT:$filename\""))
+        XCTAssertTrue(script.contains("mail-mcp-go-modules.patch"))
+        XCTAssertTrue(script.contains("\"go.mod:$MAIL_PATCHED_GO_MOD_SHA256\""))
+        XCTAssertTrue(script.contains("\"go.sum:$MAIL_PATCHED_GO_SUM_SHA256\""))
+        XCTAssertTrue(script.contains("mail-mcp patched $filename checksum mismatch"))
         XCTAssertTrue(script.contains("printf '%s\\n' \"$mail_binary\""))
     }
 
@@ -379,7 +384,7 @@ final class PackagingScriptTests: XCTestCase {
         )
 
         XCTAssertTrue(workflow.contains("uses: actions/setup-go@v7"))
-        XCTAssertTrue(workflow.contains("go-version: \"1.25.4\""))
+        XCTAssertTrue(workflow.contains("go-version: \"1.26.12\""))
         XCTAssertTrue(workflow.contains("cache: false"))
         XCTAssertTrue(workflow.contains("scripts/verify-local-deployment.sh"))
         XCTAssertTrue(workflow.contains("Homebrew source formula acceptance"))
