@@ -33,12 +33,12 @@ Release execution details, including the local acceptance gate and the
 Keychain-prompt caveat of the optional deep IMAP validator, are kept in
 [docs/RELEASING.md](RELEASING.md).
 
-MacMCP 0.2.38 is published and installed on the target Mac. Apple accepted
+MacMCP 0.2.39 is published and installed on the target Mac. Apple accepted
 notarization, Gatekeeper assessment passed, and the release script published
 the ZIP, DMG, checksums, Cask, and source formula. The bridge, Mail, Calendar,
 Reminders, and tunnel are ready. Diagnostics show two configured Mail accounts;
 the local release gate passed for the 22-tool surface, both accounts, Calendar,
-and Reminders. Both Swift suites pass with 220 tests each, and the pinned
+and Reminders. Both Swift suites pass (195 XCTest and 14 Swift Testing tests), and the pinned
 patched mail sidecar builds.
 
 MacMCP 0.2.37 retains recipient-aware managed drafts and adds an account-gated

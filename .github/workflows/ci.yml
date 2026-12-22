@@ -1,11 +1,19 @@
 name: macOS CI
 
 on:
-  push:
+  # Pushes do not start CI. Run it for a branch with
+  # `gh workflow run ci.yml --ref BRANCH`; scripts/release.sh requires a
+  # successful run for the commit it publishes.
+  workflow_dispatch:
   pull_request:
 
 permissions:
   contents: read
+
+# A newer commit on the same branch or pull request replaces the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:

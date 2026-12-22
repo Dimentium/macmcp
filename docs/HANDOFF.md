@@ -2,8 +2,8 @@
 
 Last release verified: 2026-12-22
 Repository: `Dimentium/macmcp`
-Public branch: `main` (release source `33c4e85`; metadata `bca3516`)
-Current published and installed app: `MacMCP 0.2.38`; the runtime and local
+Public branch: `main` (release source `cfa67fd`; metadata `e7f3653`)
+Current published and installed app: `MacMCP 0.2.39`; the runtime and local
 reader acceptance are healthy.
 
 This is the canonical current-state handoff. Read it first, then use
@@ -78,15 +78,21 @@ The project is beyond MVP for local use:
 
 ## Current Release Verification
 
-The signed 0.2.38 release is published at
-https://github.com/Dimentium/macmcp/releases/tag/v0.2.38 and installed through
+The signed 0.2.39 release is published at
+https://github.com/Dimentium/macmcp/releases/tag/v0.2.39 and installed through
 the Cask. Notarization, stapling, Gatekeeper assessment, and ZIP/DMG checksum
-checks passed. The runtime became ready after 30 seconds. Diagnostics report
-bridge version 0.2.38, Mail/Calendar/Reminders ready, two configured mail
+checks passed. The runtime became ready after 28 seconds. Diagnostics report
+bridge version 0.2.39, Mail/Calendar/Reminders ready, two configured mail
 accounts, Login Item enabled, and tunnel running. The local release gate passed
 for 22 tools, both accounts, Calendar, and Reminders. Process review found one
-app runtime, one bundled `tunnel-client 0.0.19`, and one tunnel-owned stdio
-proxy.
+app runtime, one bundled `tunnel-client 0.0.23`, and one tunnel-owned stdio
+proxy. Both mail accounts returned two consecutive valid 25-message pages.
+
+0.2.39 updates `tunnel-client`, the mail sidecar's `golang.org/x` modules, and
+swift-system. Before publication the user confirmed the acceptance check through
+ChatGPT on a signed test build. The test suite was reduced to 195 XCTest and 14
+Swift Testing tests: script text assertions became behavioral checks. The
+CheICalMCP 1.25.0 update is deferred by the user.
 
 The 0.2.38 fix was checked on both mail accounts. 0.2.37 returned invalid JSON
 for a 25-message `mail.search`; 0.2.38 returns two consecutive 25-message pages
@@ -211,7 +217,7 @@ configured tunnel-client process.
 
 ## Tool And Safety Contract
 
-The installed 0.2.38 release exposes 18 read and mail-action tools by default.
+The installed 0.2.39 release exposes 18 read and mail-action tools by default.
 When the Calendar and Reminders write gates are enabled, it additionally
 publishes the four narrow EventKit actions, for 22 total tools:
 
@@ -446,6 +452,8 @@ not a reason to change the local bridge without a reproduction.
 
 ## Recent Commits
 
+- `e7f3653` Publish MacMCP 0.2.39 Cask
+- `cfa67fd` Prepare MacMCP 0.2.39
 - `bca3516` Publish MacMCP 0.2.38 Cask
 - `33c4e85` Prepare MacMCP 0.2.38
 - `bd4be58` Fix invalid JSON when retrieving 25 mail messages
