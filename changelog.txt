@@ -10,6 +10,11 @@ before publication.
 Unreleased
 ----------
 
+- Update the bundled ChatGPT tunnel client to 0.0.23 with upstream security
+  fixes. Its local dashboard is now off by default.
+- Update the mail component's Go libraries past published vulnerability fixes.
+- Update swift-system to 1.8.0. Building from source now requires Go 1.26.
+
 0.2.38 - 2026-12-22
 -------------------
 
