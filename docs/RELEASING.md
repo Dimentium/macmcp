@@ -174,10 +174,10 @@ with `MACMCP_ATTACHMENT_FIXTURE_ACCOUNT`,
 has no such draft; it never creates, updates, sends, or deletes mail.
 
 The gate normally runs as the final step of
-`scripts/release.sh --install-local`. MacMCP 0.2.38 is published at
-https://github.com/Dimentium/macmcp/releases/tag/v0.2.38 and installed locally.
-The 2026-12-22 release passed both debug and optimized Swift suites (220 XCTest
-and 15 Swift Testing tests each), Apple notarization, Gatekeeper, ZIP/DMG
+`scripts/release.sh --install-local`. MacMCP 0.2.39 is published at
+https://github.com/Dimentium/macmcp/releases/tag/v0.2.39 and installed locally.
+The 2026-12-22 release passed both debug and optimized Swift suites (195 XCTest
+and 14 Swift Testing tests each), Apple notarization, Gatekeeper, ZIP/DMG
 checksum validation, the Cask upgrade, post-install diagnostics, and the local
 gate for 22 tools and both mail accounts, plus Calendar and Reminders. See
 `docs/HANDOFF.md` for the full verification record.
