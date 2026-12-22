@@ -88,12 +88,19 @@ run; the release script intentionally refuses a dirty worktree.
 
 The normal release path is one command. First update `changelog.txt`, bump all
 source version fields, commit the intended release, and ensure the worktree is
-clean. The command runs the full Swift test suite in both debug and optimized
+clean. Pushes do not start CI, so push the branch and run it for that commit:
+
+```sh
+gh workflow run ci.yml --repo Dimentium/macmcp --ref BRANCH
+```
+
+The release command refuses a commit without a successful CI run. It runs the full Swift test suite in both debug and optimized
 release configurations, builds the pinned sidecars, signs and notarizes the app,
 creates the ZIP and DMG release artifacts, validates Gatekeeper, tags and pushes
 the source commit, creates the GitHub
 Release, regenerates and commits the Cask and source formula, and pushes that
-metadata commit. Every stage is printed as a numbered step; on failure it
+metadata commit. It then starts CI on `main` to check the new Homebrew metadata.
+Every stage is printed as a numbered step; on failure it
 reports the last completed boundary and does not run later publication steps.
 Steps include timestamps and elapsed time. The full output is saved in a
 private `dist/release-*.log` file, including the failing stage on early exit.
@@ -120,7 +127,8 @@ application.
 The release script requires an authenticated `gh` CLI, the `public` Git remote,
 and the one-time signing/notary setup above. `--remote NAME` and
 `--notary-profile NAME` override their defaults. It deliberately refuses a
-dirty worktree, mismatched version fields, existing version tag, absent GitHub
+dirty worktree, mismatched version fields, existing version tag, a commit
+without a successful CI run, absent GitHub
 authentication, missing artifact, checksum mismatch, or mismatched Cask and
 formula revision.
 

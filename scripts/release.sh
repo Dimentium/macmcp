@@ -120,6 +120,23 @@ version_from_source() {
   printf '%s\n' "$source_version"
 }
 
+require_successful_ci() {
+  local revision="$1"
+  local successful_runs
+
+  successful_runs="$(gh api \
+    "repos/Dimentium/macmcp/actions/workflows/ci.yml/runs?head_sha=$revision&status=success" \
+    --jq '.total_count')" || {
+    echo "unable to read CI results for $revision" >&2
+    return 1
+  }
+  [[ "$successful_runs" =~ ^[1-9][0-9]*$ ]] || {
+    echo "release requires a successful CI run for $revision" >&2
+    echo "push the branch and run: gh workflow run ci.yml --repo Dimentium/macmcp --ref BRANCH" >&2
+    return 1
+  }
+}
+
 update_source_formula() {
   local formula_path="$1"
   local tag="$2"
@@ -246,6 +263,7 @@ git ls-remote --exit-code --tags "$remote" "refs/tags/$tag" >/dev/null 2>&1 && {
   echo "release tag already exists on $remote: $tag" >&2
   exit 1
 }
+require_successful_ci "$source_revision"
 printf 'Release version: %s\nSource commit: %s\nPublic remote: %s\n' \
   "$version" "$source_revision" "$remote"
 
@@ -333,6 +351,9 @@ git push "$remote" "$branch:main"
 
 log_step 8 "Verify published release metadata"
 gh release view "$tag" --repo "Dimentium/macmcp" --json url,isDraft,isPrerelease,assets
+# The new Cask and source formula exist only now, so let CI install them.
+gh workflow run ci.yml --repo "Dimentium/macmcp" --ref main || \
+  echo "warning: start CI for main manually to check the new Homebrew metadata" >&2
 git status --short
 
 if [[ "$install_local" -eq 1 ]]; then
