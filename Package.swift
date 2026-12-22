@@ -16,7 +16,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/apple/swift-system.git",
-            exact: "1.4.0"
+            exact: "1.8.0"
         )
     ],
     targets: [
