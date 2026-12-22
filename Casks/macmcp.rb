@@ -2,8 +2,8 @@
 # frozen_string_literal: true
 
 cask "macmcp" do
-  version "0.2.37"
-  sha256 "53ff9ca7d43692ccb36736ca9d1fea41e03c4c2b4ae1224a0ceca23b099a970f"
+  version "0.2.38"
+  sha256 "ce05e9f97134e760ecf59750be2be04366f98ae1130c097e23a4a175d052ca0c"
 
   url "https://github.com/Dimentium/macmcp/releases/download/v#{version}/MacMCP-#{version}-macos.zip"
   name "MacMCP"

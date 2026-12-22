@@ -1,7 +1,7 @@
 class Macmcp < Formula
   desc "Local macOS MCP bridge for mail, Calendar, and Reminders"
   homepage "https://github.com/Dimentium/macmcp"
-  url "https://github.com/Dimentium/macmcp.git", tag: "v0.2.37", revision: "58242131e42def859e4d3c881e2b3ac9fd33e177"
+  url "https://github.com/Dimentium/macmcp.git", tag: "v0.2.38", revision: "33c4e85384645b016ecf464abbc39fca713c86fa"
   license "MIT"
 
   depends_on "go"
