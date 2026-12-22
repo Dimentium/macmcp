@@ -174,21 +174,13 @@ with `MACMCP_ATTACHMENT_FIXTURE_ACCOUNT`,
 has no such draft; it never creates, updates, sends, or deletes mail.
 
 The gate normally runs as the final step of
-`scripts/release.sh --install-local`. MacMCP 0.2.37 is published at
-https://github.com/Dimentium/macmcp/releases/tag/v0.2.37 and installed locally.
-The 2026-11-19 release passed both debug and optimized Swift suites (220 tests
-each), Apple notarization, Gatekeeper, ZIP/DMG checksum validation, the Cask
-upgrade, post-install diagnostics, and local MCP acceptance. Diagnostics
-reported bridge version 0.2.37, Mail/Calendar/Reminders ready, two configured
-mail accounts, Login Item enabled, and tunnel running. The local gate passed
-for 22 tools and both mail accounts, plus Calendar and Reminders. Process review
-found one app runtime, one bundled `tunnel-client 0.0.19`, and one tunnel-owned
-stdio proxy; other stdio proxies belong to external local MCP clients. The
-controlled reply-draft acceptance remains visible in Drafts after installation.
-Refresh the ChatGPT MCP connection before remote recipient-aware acceptance
-because the current session has not exposed the new reply-draft tool. The 0.2.32
-and 0.2.34 publications and their runtime acceptance remain historical verified
-state.
+`scripts/release.sh --install-local`. MacMCP 0.2.38 is published at
+https://github.com/Dimentium/macmcp/releases/tag/v0.2.38 and installed locally.
+The 2026-12-22 release passed both debug and optimized Swift suites (220 XCTest
+and 15 Swift Testing tests each), Apple notarization, Gatekeeper, ZIP/DMG
+checksum validation, the Cask upgrade, post-install diagnostics, and the local
+gate for 22 tools and both mail accounts, plus Calendar and Reminders. See
+`docs/HANDOFF.md` for the full verification record.
 
 The 0.2.24 build also patches the pinned MCP Swift SDK's empty-pipe retry from
 10 ms to 100 ms. The patch is applied by `scripts/patch-mcp-sdk-stdio.sh` to

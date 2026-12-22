@@ -33,7 +33,7 @@ Release execution details, including the local acceptance gate and the
 Keychain-prompt caveat of the optional deep IMAP validator, are kept in
 [docs/RELEASING.md](RELEASING.md).
 
-MacMCP 0.2.37 is published and installed on the target Mac. Apple accepted
+MacMCP 0.2.38 is published and installed on the target Mac. Apple accepted
 notarization, Gatekeeper assessment passed, and the release script published
 the ZIP, DMG, checksums, Cask, and source formula. The bridge, Mail, Calendar,
 Reminders, and tunnel are ready. Diagnostics show two configured Mail accounts;
@@ -111,11 +111,9 @@ open.
    reasons, so intermittent init, doctor, run, and health failures survive an
    app restart without retaining command output.
 
-4. Refresh the in-chat MCP connection after the 0.2.37 Cask upgrade and verify
-   the remote transport. The current tool surface has not exposed the reply
-   action and `mail_server_info` failed in this session. The installed local
-   gate passes for both configured mail accounts, all 22 tools, Calendar, and
-   Reminders.
+4. Confirm that the refreshed ChatGPT connection exposes the reply-draft
+   action. Mail search, read, and pagination were confirmed through ChatGPT
+   before the 0.2.38 release.
 
 ## Per-Account Mail Actions
 

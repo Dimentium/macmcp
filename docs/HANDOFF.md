@@ -1,9 +1,9 @@
 # MacMCP Handoff
 
-Last release verified: 2026-11-19
+Last release verified: 2026-12-22
 Repository: `Dimentium/macmcp`
-Working branch: `feature/mail-reply-drafts` (release source `5824213`; metadata `9f2eec3`)
-Current published and installed app: `MacMCP 0.2.37`; the runtime and local
+Public branch: `main` (release source `33c4e85`; metadata `bca3516`)
+Current published and installed app: `MacMCP 0.2.38`; the runtime and local
 reader acceptance are healthy.
 
 This is the canonical current-state handoff. Read it first, then use
@@ -78,21 +78,20 @@ The project is beyond MVP for local use:
 
 ## Current Release Verification
 
-The signed 0.2.37 release is published at
-https://github.com/Dimentium/macmcp/releases/tag/v0.2.37 and installed through
-the Cask. Apple accepted submission `050573b2-4f02-4241-bf4c-2c3534e40ce2`;
-stapling, Gatekeeper assessment, and ZIP/DMG checksum checks passed. The runtime
-became ready after 28 seconds. Diagnostics report bridge version 0.2.37,
-Mail/Calendar/Reminders ready, two configured mail accounts, Login Item enabled,
-and tunnel running. The local release gate passed for 22 tools, both accounts,
-Calendar, and Reminders. Process review found one app runtime, one bundled
-`tunnel-client 0.0.19`, and one tunnel-owned stdio proxy; other stdio proxies
-belong to external local MCP clients. The local MCP `mail.read` call verified
-the reserved `.invalid` reply draft's subject, recipient, body, and thread
-headers in Drafts after installation. The connected ChatGPT MacMCP tools have
-not refreshed: `mail_server_info` failed in this session and the exposed tool
-surface does not yet include the reply-draft action. Refresh that connection
-before remote ChatGPT acceptance.
+The signed 0.2.38 release is published at
+https://github.com/Dimentium/macmcp/releases/tag/v0.2.38 and installed through
+the Cask. Notarization, stapling, Gatekeeper assessment, and ZIP/DMG checksum
+checks passed. The runtime became ready after 30 seconds. Diagnostics report
+bridge version 0.2.38, Mail/Calendar/Reminders ready, two configured mail
+accounts, Login Item enabled, and tunnel running. The local release gate passed
+for 22 tools, both accounts, Calendar, and Reminders. Process review found one
+app runtime, one bundled `tunnel-client 0.0.19`, and one tunnel-owned stdio
+proxy.
+
+The 0.2.38 fix was checked on both mail accounts. 0.2.37 returned invalid JSON
+for a 25-message `mail.search`; 0.2.38 returns two consecutive 25-message pages
+without repeated IDs and reads a returned message by ID. Before publication the
+user confirmed the same scenario through ChatGPT on a signed build of the fix.
 
 During the preceding 0.2.36 acceptance, the installed local STDIO MCP path
 returned three `mvcr` matches for both
@@ -212,7 +211,7 @@ configured tunnel-client process.
 
 ## Tool And Safety Contract
 
-The installed 0.2.37 release exposes 18 read and mail-action tools by default.
+The installed 0.2.38 release exposes 18 read and mail-action tools by default.
 When the Calendar and Reminders write gates are enabled, it additionally
 publishes the four narrow EventKit actions, for 22 total tools:
 
@@ -333,15 +332,9 @@ Do not manually replace the Cask unless diagnosing a failed release step.
 
 ## Open Work, In Order
 
-1. Refresh the in-chat MCP connection after the 0.2.37 Cask upgrade and verify
-   the remote transport. The current tool surface has not exposed the reply
-   action and `mail_server_info` failed in this session. Local release
-   acceptance passes for both configured mail accounts, all 22 tools,
-   Calendar, and Reminders. With the new response filter installed, verify
-   a 25-message search with non-ASCII subjects through ChatGPT, read a
-   returned message by ID and check consecutive pages for duplicate IDs
-   on a stable result set.
-2. Once refreshed, run controlled To/Cc/Bcc and reply-draft create/update
+1. Confirm that the refreshed ChatGPT connection exposes the reply-draft
+   action. Mail search, read, and pagination work through ChatGPT.
+2. Then run controlled To/Cc/Bcc and reply-draft create/update
    acceptance through ChatGPT using the checks in `docs/RELEASING.md`.
 3. Clarify and, only if needed, validate a genuine Codex/API
    tunnel-backed-target flow. The current local Codex path is already direct
@@ -453,6 +446,9 @@ not a reason to change the local bridge without a reproduction.
 
 ## Recent Commits
 
+- `bca3516` Publish MacMCP 0.2.38 Cask
+- `33c4e85` Prepare MacMCP 0.2.38
+- `bd4be58` Fix invalid JSON when retrieving 25 mail messages
 - `9f2eec3` Publish MacMCP 0.2.37 Cask
 - `5824213` Add managed reply draft MCP support
 - `c880575` Cover settings integration behavior

@@ -6,7 +6,7 @@ personal data.
 
 ## Deferred Verification
 
-- MacMCP 0.2.37 is published and installed. Automated update coverage and local
+- MacMCP 0.2.37 introduced managed reply drafts. Automated update coverage and local
   reply-draft creation acceptance passed, including recipients, threading
   headers, source read state, and absence of a Sent copy. One test draft remains
   in Drafts with a reserved `.invalid` recipient and is visible after upgrade.
@@ -15,10 +15,6 @@ personal data.
   Both Swift suites pass (220 tests each), the pinned patched mail sidecar
   builds, Apple notarization was accepted, and the local release gate passed
   for 22 tools.
-- Refresh the in-chat MacMCP connection before remote acceptance. The
-  `mail_server_info` call failed in the current session after the Cask upgrade;
-  local STDIO acceptance passes for both configured mail accounts, all 22
-  tools, Calendar, and Reminders.
 - Local recipient-aware managed-draft acceptance passed on MacMCP 0.2.34: an
   iCloud draft with To/Cc/Bcc addresses under `example.invalid` was updated
   using the exact revision and all three addresses remained searchable. The
