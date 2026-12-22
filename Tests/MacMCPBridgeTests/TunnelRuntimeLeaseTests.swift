@@ -19,7 +19,6 @@ final class TunnelRuntimeLeaseTests: XCTestCase {
         defer {
             if process.isRunning {
                 process.terminate()
-                process.waitUntilExit()
             }
         }
 
@@ -46,7 +45,6 @@ final class TunnelRuntimeLeaseTests: XCTestCase {
         defer {
             if process.isRunning {
                 process.terminate()
-                process.waitUntilExit()
             }
         }
 
@@ -55,8 +53,11 @@ final class TunnelRuntimeLeaseTests: XCTestCase {
 
         // `reclaimIfOwned` verifies disappearance through `proc_pidinfo`, which
         // can observe an exited process before Foundation refreshes `isRunning`.
-        // Reap the child before asserting Foundation's view of its lifecycle.
-        process.waitUntilExit()
+        // Do not call `waitUntilExit` here: after an `await` the test may resume
+        // on another thread, where that call can miss the exit and never return.
+        for _ in 0..<200 where process.isRunning {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
         XCTAssertFalse(process.isRunning)
         XCTAssertFalse(FileManager.default.fileExists(atPath: leaseStore.fileURL.path))
     }
